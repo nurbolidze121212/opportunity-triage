@@ -30,6 +30,18 @@ test("unavailable test environment force rejection", () => {
   assert.ok(result.blockers.some((blocker) => blocker.includes("cannot be tested")));
 });
 
+test("unusually high competition is an explicit blocker", () => {
+  const result = scoreOpportunity({ ...viable, competition: 80 });
+  assert.equal(result.recommendation, "reject");
+  assert.ok(result.blockers.includes("Competition is unusually high"));
+});
+
+test("payouts below the execution floor are rejected", () => {
+  const result = scoreOpportunity({ ...viable, payout: 10 });
+  assert.equal(result.recommendation, "reject");
+  assert.ok(result.blockers.includes("Payout is below the execution floor"));
+});
+
 test("portfolio summary separates qualified and rejected value", () => {
   const summary = summarizeOpportunities([
     { ...viable, id: "good" },

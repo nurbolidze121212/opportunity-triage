@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { scoreOpportunity, summarizeOpportunities } from "./scoring.js";
 
 const seedOpportunities = [
@@ -231,6 +231,14 @@ function AddOpportunity({ onAdd, onClose }) {
   const preview = scoreOpportunity(form);
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
   const submit = (event) => {
     event.preventDefault();
     onAdd({ ...form, id: `custom-${Date.now()}` });
@@ -238,7 +246,7 @@ function AddOpportunity({ onAdd, onClose }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-title" aria-describedby="add-description">
         <div className="modal-heading">
           <div>
             <span className="eyebrow">Live evaluation</span>
@@ -248,10 +256,11 @@ function AddOpportunity({ onAdd, onClose }) {
             <strong>{preview.score}</strong><span>/100</span>
           </div>
         </div>
+        <p className="modal-description" id="add-description">Enter only evidence you can verify. The recommendation updates as the inputs change.</p>
         <form onSubmit={submit}>
           <div className="form-grid">
             <label className="wide-field" htmlFor="title">Title
-              <input id="title" required value={form.title} onChange={(event) => update("title", event.target.value)} />
+              <input id="title" autoFocus required value={form.title} onChange={(event) => update("title", event.target.value)} />
             </label>
             <label htmlFor="source">Source
               <input id="source" required value={form.source} onChange={(event) => update("source", event.target.value)} />
